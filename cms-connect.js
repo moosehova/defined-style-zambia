@@ -296,29 +296,90 @@ async function loadPartnersPage() {
 // ── Page: about-us.html ───────────────────────────────────────────────────────
 async function loadAboutPage() {
   try {
-    const staff = await fetch(`${CMS}/api/staff`).then(r => r.json());
-    if (!staff.length) return;
-    const footer = document.querySelector('footer');
-    if (!footer) return;
-    const sec = document.createElement('section');
-    sec.className = 'w-full py-space-xl bg-surface';
-    sec.innerHTML = `<div class="max-w-[1280px] mx-auto px-margin lg:px-margin-lg flex flex-col gap-space-lg">
-      <div><span class="font-label-md uppercase tracking-wider text-primary font-bold">Our People</span>
-      <h2 class="font-headline-md font-bold text-on-surface">Meet the Team</h2></div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
-        ${staff.map(s => `
-          <div class="flex flex-col gap-space-sm items-center text-center p-space-lg rounded-2xl bg-surface-container-low border border-outline-variant/20">
-            ${s.photo_url ? `<img src="${s.photo_url}" alt="${s.name}" class="w-24 h-24 rounded-full object-cover shadow-md">` : `<div class="w-24 h-24 rounded-full bg-primary-fixed flex items-center justify-center text-primary text-3xl font-bold">${s.name[0]}</div>`}
-            <div>
-              <h3 class="font-title-md font-semibold text-on-surface">${s.name}</h3>
-              ${s.role ? `<p class="font-body-sm text-primary font-medium">${s.role}</p>` : ''}
-            </div>
-            ${s.bio ? `<p class="font-body-md text-on-surface-variant leading-relaxed">${s.bio}</p>` : ''}
-          </div>`).join('')}
-      </div>
-    </div>`;
-    footer.before(sec);
-  } catch(err) { console.warn('[CMS] Staff load failed', err); }
+    const [staff, pageContent] = await Promise.all([
+      fetch(`${CMS}/api/staff`).then(r => r.json()).catch(() => []),
+      fetch(`${CMS}/api/page-content/about`).then(r => r.json()).catch(() => ({})),
+    ]);
+
+    // Apply editable text content via data-cms attributes
+    const pc = pageContent || {};
+    if (pc.hero) {
+      cmsSet('about-hero-heading', pc.hero.heading);
+      cmsSet('about-hero-subheading', pc.hero.subheading);
+    }
+    if (pc.story) {
+      cmsSet('about-story-heading', pc.story.heading);
+      cmsSet('about-story-body', pc.story.body);
+      cmsSet('about-story-location', pc.story.location);
+      cmsSet('about-story-year', pc.story.founded_year);
+    }
+    if (pc.founder) {
+      cmsSet('about-founder-name', pc.founder.name);
+      cmsSet('about-founder-title', pc.founder.title);
+      cmsSet('about-founder-bio', pc.founder.bio);
+      cmsSet('about-founder-quote', pc.founder.quote);
+      if (pc.founder.photo_url) cmsSet('about-founder-photo', pc.founder.photo_url);
+    }
+    if (pc.vision) {
+      cmsSet('about-vision-heading', pc.vision.heading);
+      cmsSet('about-vision-body', pc.vision.body);
+    }
+    if (pc.cta) {
+      cmsSet('about-cta-heading', pc.cta.heading);
+      cmsSet('about-cta-subheading', pc.cta.subheading);
+      cmsSet('about-cta-btn', pc.cta.btn_label);
+    }
+
+    // Inject team section before footer
+    if (staff.length) {
+      const footer = document.querySelector('footer');
+      if (!footer) return;
+      const sec = document.createElement('section');
+      sec.className = 'w-full py-space-xl bg-surface';
+      sec.innerHTML = `<div class="max-w-[1280px] mx-auto px-margin lg:px-margin-lg flex flex-col gap-space-lg">
+        <div><span class="font-label-md uppercase tracking-wider text-primary font-bold">Our People</span>
+        <h2 class="font-headline-md font-bold text-on-surface">Meet the Team</h2></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+          ${staff.map(s => `
+            <div class="flex flex-col gap-space-sm items-center text-center p-space-lg rounded-2xl bg-surface-container-low border border-outline-variant/20">
+              ${s.photo_url ? `<img src="${s.photo_url}" alt="${s.name}" class="w-24 h-24 rounded-full object-cover shadow-md">` : `<div class="w-24 h-24 rounded-full bg-primary-fixed flex items-center justify-center text-primary text-3xl font-bold">${s.name[0]}</div>`}
+              <div>
+                <h3 class="font-title-md font-semibold text-on-surface">${s.name}</h3>
+                ${s.role ? `<p class="font-body-sm text-primary font-medium">${s.role}</p>` : ''}
+              </div>
+              ${s.bio ? `<p class="font-body-md text-on-surface-variant leading-relaxed">${s.bio}</p>` : ''}
+            </div>`).join('')}
+        </div>
+      </div>`;
+      footer.before(sec);
+    }
+  } catch(err) { console.warn('[CMS] About page load failed', err); }
+}
+
+// ── Page: aerobics-mania.html ─────────────────────────────────────────────────
+async function loadAerobicsContent() {
+  try {
+    const pc = await fetch(`${CMS}/api/page-content/aerobics`).then(r => r.json()).catch(() => ({}));
+    if (!pc || !Object.keys(pc).length) return;
+    if (pc.hero) {
+      cmsSet('aerobics-hero-tagline', pc.hero.tagline);
+      cmsSet('aerobics-hero-heading', pc.hero.heading);
+      cmsSet('aerobics-hero-subheading', pc.hero.subheading);
+    }
+    if (pc.about) {
+      cmsSet('aerobics-about-heading', pc.about.heading);
+      cmsSet('aerobics-about-body', pc.about.body);
+    }
+    if (pc.registration) {
+      cmsSet('aerobics-reg-heading', pc.registration.heading);
+      cmsSet('aerobics-reg-subheading', pc.registration.subheading);
+      cmsSet('aerobics-reg-note', pc.registration.note);
+    }
+    if (pc.gallery) {
+      cmsSet('aerobics-gallery-heading', pc.gallery.heading);
+      cmsSet('aerobics-gallery-subheading', pc.gallery.subheading);
+    }
+  } catch(err) { console.warn('[CMS] Aerobics page content load failed', err); }
 }
 
 // ── Router — run correct loader based on current page ────────────────────────
@@ -327,7 +388,7 @@ function routePage() {
   const raw = location.pathname.split('/').pop() || '';
   const page = raw.replace(/\.html$/, '') || 'index';
   if (page === 'events-marathons') loadEventsPage();
-  else if (page === 'aerobics-mania') loadAerobicsPage();
+  else if (page === 'aerobics-mania') { loadAerobicsPage(); loadAerobicsContent(); }
   else if (page === 'media-press') loadMediaPage();
   else if (page === 'contact') wireContactForm();
   else if (page === 'index' || page === '') loadHomepage();
