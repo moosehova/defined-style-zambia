@@ -1,4 +1,4 @@
-// Defined Style Fitness — CMS Live Data Connector
+﻿// Defined Style Fitness — CMS Live Data Connector
 // Fetches content from the CMS API and renders it into the page
 const CMS = 'https://admin.definedstylefitness.com';
 
@@ -270,7 +270,7 @@ async function loadAboutPage() {
 }
 
 // ── Router — run correct loader based on current page ────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+function routePage() {
   // Support both clean URLs (/media-press) and .html URLs (/media-press.html)
   const raw = location.pathname.split('/').pop() || '';
   const page = raw.replace(/\.html$/, '') || 'index';
@@ -282,4 +282,11 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (page === 'our-programmes') loadProgrammesPage();
   else if (page === 'partners-sponsors') loadPartnersPage();
   else if (page === 'about-us') loadAboutPage();
+}
+// Script is at end of body — DOM is already ready; guard for edge cases
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', routePage);
+} else {
+  routePage();
+}
 });
