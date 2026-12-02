@@ -251,12 +251,17 @@ async function loadProgrammesPage() {
           const grid = document.createElement('div');
           grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md mt-space-lg';
           grid.innerHTML = progs.map(p => `
-            <div class="p-space-lg rounded-2xl bg-surface border border-outline-variant/20 shadow-sm flex flex-col gap-space-sm">
-              <span class="font-label-sm text-primary uppercase tracking-wider font-semibold">${p.type}</span>
-              <h3 class="font-title-md font-semibold text-on-surface">${p.name}</h3>
-              ${p.description ? `<p class="font-body-md text-on-surface-variant">${p.description}</p>` : ''}
-              ${p.schedule ? `<div class="text-sm text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span>${p.schedule}</div>` : ''}
-              ${p.price ? `<div class="text-sm font-semibold text-primary">${p.price}</div>` : ''}
+            <div class="rounded-2xl bg-surface border border-outline-variant/20 shadow-sm flex flex-col overflow-hidden">
+              ${p.image_url
+                ? `<div class="h-44 w-full overflow-hidden bg-surface-container-high"><img src="${p.image_url}" alt="${p.name}" class="w-full h-full object-cover transition-transform hover:scale-105 duration-300"></div>`
+                : `<div class="h-44 w-full bg-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[48px]">fitness_center</span></div>`}
+              <div class="p-space-lg flex flex-col gap-space-sm flex-1">
+                <span class="font-label-sm text-primary uppercase tracking-wider font-semibold">${p.type}</span>
+                <h3 class="font-title-md font-semibold text-on-surface">${p.name}</h3>
+                ${p.description ? `<p class="font-body-md text-on-surface-variant">${p.description}</p>` : ''}
+                ${p.schedule ? `<div class="text-sm text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span>${p.schedule}</div>` : ''}
+                ${p.price ? `<div class="text-sm font-semibold text-primary">${p.price}</div>` : ''}
+              </div>
             </div>`).join('');
           container.appendChild(grid);
         }
