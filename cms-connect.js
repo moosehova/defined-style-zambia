@@ -289,4 +289,3 @@ if (document.readyState === 'loading') {
 } else {
   routePage();
 }
-});
