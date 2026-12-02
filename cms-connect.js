@@ -158,18 +158,65 @@ function wireContactForm() {
   });
 }
 
+// ── Helpers: apply text/src to elements with [data-cms] attribute ─────────────
+function cmsSet(field, value) {
+  if (!value) return;
+  document.querySelectorAll(`[data-cms="${field}"]`).forEach(el => {
+    if (el.tagName === 'IMG') el.src = value;
+    else if (el.tagName === 'A') el.href = value;
+    else el.textContent = value;
+  });
+}
+
 // ── Page: index.html ──────────────────────────────────────────────────────────
 async function loadHomepage() {
-  // Find events section — look for section containing "upcoming" text near events
   try {
-    const [events, news] = await Promise.all([
+    const [events, homepage] = await Promise.all([
       fetch(`${CMS}/api/events`).then(r => r.json()),
-      fetch(`${CMS}/api/news?published=true`).then(r => r.json()),
+      fetch(`${CMS}/api/homepage`).then(r => r.json()).catch(() => ({})),
     ]);
-    // Inject a mini events strip if we have upcoming events
+
+    // Apply hero content via [data-cms] attributes on HTML elements
+    const h = homepage.hero || {};
+    cmsSet('hero-heading', h.heading);
+    cmsSet('hero-subheading', h.subheading);
+    cmsSet('hero-btn-primary', h.btn_primary_label);
+    cmsSet('hero-btn-secondary', h.btn_secondary_label);
+    cmsSet('hero-stat1-value', h.stat1_value);
+    cmsSet('hero-stat1-label', h.stat1_label);
+    cmsSet('hero-stat2-value', h.stat2_value);
+    cmsSet('hero-stat2-label', h.stat2_label);
+    cmsSet('hero-stat3-value', h.stat3_value);
+    cmsSet('hero-stat3-label', h.stat3_label);
+    cmsSet('hero-stat4-value', h.stat4_value);
+    cmsSet('hero-stat4-label', h.stat4_label);
+
+    // Apply spotlight section
+    const sp = homepage.spotlight || {};
+    cmsSet('spotlight-heading', sp.heading);
+    cmsSet('spotlight-subheading', sp.subheading);
+    cmsSet('spotlight-cta', sp.cta_label);
+    if (sp.image_url) cmsSet('spotlight-image', sp.image_url);
+
+    // Apply founder section
+    const f = homepage.founder || {};
+    cmsSet('founder-heading', f.heading);
+    cmsSet('founder-name', f.name);
+    cmsSet('founder-bio', f.bio);
+    if (f.image_url) cmsSet('founder-image', f.image_url);
+
+    // Apply CTA section
+    const cta = homepage.cta || {};
+    cmsSet('cta-heading', cta.heading);
+    cmsSet('cta-subheading', cta.subheading);
+    cmsSet('cta-btn', cta.btn_label);
+
+    // Apply partners heading
+    cmsSet('partners-heading', (homepage.partners || {}).heading);
+
+    // Inject upcoming events strip after the hero
     const upcoming = events.filter(e => e.status === 'upcoming').slice(0, 3);
     if (upcoming.length) {
-      // Find a good insertion point — after hero section, look for first section after header
       const sections = document.querySelectorAll('section');
       if (sections.length > 1) {
         const strip = document.createElement('section');
