@@ -271,13 +271,15 @@ async function loadAboutPage() {
 
 // ── Router — run correct loader based on current page ────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  const page = location.pathname.split('/').pop() || 'index.html';
-  if (page === 'events-marathons.html') loadEventsPage();
-  else if (page === 'aerobics-mania.html') loadAerobicsPage();
-  else if (page === 'media-press.html') loadMediaPage();
-  else if (page === 'contact.html') wireContactForm();
-  else if (page === 'index.html' || page === '') loadHomepage();
-  else if (page === 'our-programmes.html') loadProgrammesPage();
-  else if (page === 'partners-sponsors.html') loadPartnersPage();
-  else if (page === 'about-us.html') loadAboutPage();
+  // Support both clean URLs (/media-press) and .html URLs (/media-press.html)
+  const raw = location.pathname.split('/').pop() || '';
+  const page = raw.replace(/\.html$/, '') || 'index';
+  if (page === 'events-marathons') loadEventsPage();
+  else if (page === 'aerobics-mania') loadAerobicsPage();
+  else if (page === 'media-press') loadMediaPage();
+  else if (page === 'contact') wireContactForm();
+  else if (page === 'index' || page === '') loadHomepage();
+  else if (page === 'our-programmes') loadProgrammesPage();
+  else if (page === 'partners-sponsors') loadPartnersPage();
+  else if (page === 'about-us') loadAboutPage();
 });
